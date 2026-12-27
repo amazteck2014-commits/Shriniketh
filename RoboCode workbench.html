@@ -1,0 +1,161 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>RoboCode workbench</title>
+<meta name="claude:search" content="AI code generator, programming language converter, robot wiring connection helper and robotics question chat. Type a task, then copy or download the result. Dark circuit-board style accents.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono&display=swap">
+<style>
+/* layout: one column; four mode tabs, a form, then output with code blocks */
+:root{--bg:#f2f6f4;--card:#fff;--fg:#10231d;--mute:#52685f;--line:#cbdad3;--accent:#0b7a57;--on:#fff;--code:#0f1d19;--codefg:#d9f5e8;--copper:#a85a1c}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1512;--card:#13201b;--fg:#e4f1eb;--mute:#93aaa0;--line:#27392f;--accent:#3fd39c;--on:#062016;--code:#060d0b;--codefg:#d9f5e8;--copper:#e59a58;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1512;--card:#13201b;--fg:#e4f1eb;--mute:#93aaa0;--line:#27392f;--accent:#3fd39c;--on:#062016;--code:#060d0b;--codefg:#d9f5e8;--copper:#e59a58;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1{font:700 26px "Chakra Petch",sans-serif;margin:0}h1 span{color:var(--copper)}
+p{margin:0}.mute{color:var(--mute);font-size:13px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+button,select,input,textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:9px 10px}
+button{cursor:pointer;font-weight:600}
+nav button{padding:9px 2px;font-family:"Chakra Petch",sans-serif}
+nav button[aria-selected=true],.go{background:var(--accent);color:var(--on);border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);min-width:0}
+label>*{font-size:15px;width:100%;box-sizing:border-box}
+textarea{min-height:120px;resize:vertical}#src{font-family:"IBM Plex Mono",monospace}
+form{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>label{flex:1 1 130px}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+.msg.you{border-color:var(--accent)}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.block{margin:10px 0}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:4px}
+.bar b{flex:1;font:600 13px "Chakra Petch",sans-serif;color:var(--copper)}
+.bar button{font-size:13px;padding:5px 9px}
+pre{margin:0;background:var(--code);color:var(--codefg);padding:12px;border-radius:6px;overflow-x:auto;font:13px/1.5 "IBM Plex Mono",monospace}
+#out{display:flex;flex-direction:column;gap:10px;min-width:0}
+/* touch devices: finger-sized targets, and 16px fields so iOS does not zoom on focus */
+button{touch-action:manipulation}
+@media(pointer:coarse){button,select,input,textarea,.bar button{min-height:44px}label>*{font-size:16px}}
+/* iPad and other wide screens: form beside the output */
+@media(min-width:800px){
+main{max-width:1200px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-content:start;align-items:start;column-gap:24px}
+main>header,main>nav,main>p{grid-column:1/-1}
+#f{grid-column:1}#out{grid-column:2}
+#src{min-height:240px}
+}
+</style>
+<main>
+<header><h1>Robo<span>Code</span> workbench</h1><p class="mute">Programs, wiring connections, language conversion and robotics help, powered by AI.</p></header>
+<nav role="tablist">
+<button role="tab" data-m="gen">Program</button><button role="tab" data-m="wire">Connect</button><button role="tab" data-m="conv">Convert</button><button role="tab" data-m="ask">Robotics</button>
+</nav>
+<form id="f">
+<div class="row">
+<label id="fromL">From language<input id="from" list="langs" placeholder="Auto-detect"></label>
+<label id="toL"><span id="toT">Language</span><input id="to" list="langs" value="Python"></label>
+<label id="boardL">Board<input id="board" list="boards" value="Arduino Uno"></label>
+</div>
+<datalist id="langs"><option>Python<option>C<option>C++<option>Arduino<option>Java<option>JavaScript<option>TypeScript<option>C#<option>Go<option>Rust<option>Kotlin<option>Swift<option>PHP<option>Ruby<option>Dart<option>MATLAB<option>R<option>SQL<option>Bash<option>Assembly<option>Verilog</datalist>
+<datalist id="boards"><option>Arduino Uno<option>Arduino Mega<option>ESP32<option>ESP8266<option>Raspberry Pi 4<option>Raspberry Pi Pico</datalist>
+<label><span id="srcT"></span><textarea id="src"></textarea></label>
+<div class="row"><button class="go" id="go">Generate</button><button type="button" id="stop" hidden>Stop</button><button type="button" id="clear">Clear</button></div>
+<p class="mute" id="status" role="status"></p>
+</form>
+<div id="out"></div>
+<p class="mute">AI can be wrong. Test code, and check wiring against your part's datasheet before powering it.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const MODES={
+ gen:{t:"What should the program do?",p:"e.g. Line follower robot using two IR sensors",b:"Generate program"},
+ wire:{t:"Which parts do you want to connect?",p:"e.g. HC-SR04 ultrasonic sensor and an SG90 servo",b:"Show connections"},
+ conv:{t:"Paste the code to convert",p:"Paste your program here",b:"Convert code"},
+ ask:{t:"Your robotics question",p:"e.g. How do I choose a motor for a 1 kg robot?",b:"Ask"}};
+let mode="gen",sample=null,downloads=null,ctl=null,busy=false;
+const saved={gen:{src:"",out:[]},wire:{src:"",out:[]},conv:{src:"",out:[]},ask:{src:"",out:[]}};
+const history=[];
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function setMode(m){
+ saved[mode].src=$("src").value;mode=m;
+ document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.m===m));
+ $("fromL").hidden=m!=="conv";$("toL").hidden=m==="ask";$("boardL").hidden=m!=="wire";
+ $("toT").textContent=m==="conv"?"To language":"Language";
+ $("srcT").textContent=MODES[m].t;$("src").placeholder=MODES[m].p;$("src").value=saved[m].src;$("go").textContent=MODES[m].b;
+ $("out").replaceChildren(...saved[m].out);$("status").textContent="";
+}
+const EXT={python:"py",py:"py",c:"c","c++":"cpp",cpp:"cpp",arduino:"ino",ino:"ino",java:"java",javascript:"js",js:"js",typescript:"ts",ts:"ts","c#":"cs",csharp:"cs",go:"go",rust:"rs",kotlin:"kt",swift:"swift",php:"php",ruby:"rb",dart:"dart",matlab:"m",r:"r",sql:"sql",bash:"sh",sh:"sh",assembly:"asm",asm:"asm",verilog:"v",html:"html",css:"css"};
+function zip(name,text){
+ const enc=new TextEncoder(),n=enc.encode(name),d=enc.encode(text);
+ let c=~0;for(const x of d){c^=x;for(let k=0;k<8;k++)c=c>>>1^(c&1?0xedb88320:0)}c=~c>>>0;
+ const rec=(vals)=>{const a=[];for(const[v,s]of vals)for(let i=0;i<s;i++)a.push(v>>>(8*i)&255);return new Uint8Array(a)};
+ const common=[[20,2],[0x800,2],[0,2],[0,2],[33,2],[c,4],[d.length,4],[d.length,4],[n.length,2],[0,2]];
+ const local=rec([[0x04034b50,4],...common]);
+ const central=rec([[0x02014b50,4],[20,2],...common,[0,2],[0,2],[0,2],[0,4],[0,4]]);
+ const end=rec([[0x06054b50,4],[0,2],[0,2],[1,2],[1,2],[central.length+n.length,4],[local.length+n.length+d.length,4],[0,2]]);
+ return new Blob([local,n,d,central,n,end]);
+}
+async function copy(text,btn,node){
+ try{await navigator.clipboard.writeText(text);btn.textContent="Copied"}
+ catch{const r=document.createRange();r.selectNodeContents(node);const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent="Selected, now copy"}
+ setTimeout(()=>btn.textContent="Copy",1800);
+}
+async function save(filename,data){
+ try{await downloads.save({filename,data});$("status").textContent="Saved "+filename}
+ catch(e){$("status").textContent=e.code==="declined"?"Save cancelled.":"Couldn't save here. Use Copy instead."}
+}
+function render(box,text){
+ box.replaceChildren();
+ text.split("```").forEach((part,i)=>{
+  if(i%2===0){if(part.trim())box.append(el("div","txt",part.trim().replace(/\*\*/g,"")));return}
+  const nl=part.indexOf("\n"),lang=part.slice(0,Math.max(nl,0)).trim().toLowerCase(),code=part.slice(nl+1).replace(/\n$/,"");
+  const wrap=el("div","block"),bar=el("div","bar"),pre=el("pre","",code),cp=el("button","","Copy");
+  cp.type="button";cp.onclick=()=>copy(code,cp,pre);bar.append(el("b","",lang||"code"),cp);
+  if(downloads){
+   const ext=EXT[lang]||"txt",name=lang==="java"?((code.match(/public\s+class\s+(\w+)/)||[])[1]||"Main"):"program";
+   const z=el("button","","File (.zip)"),t=el("button","","Text (.txt)");z.type=t.type="button";
+   z.onclick=()=>save(name+"_"+ext+".zip",zip(name+"."+ext,code));
+   t.onclick=()=>save(name+"_"+ext+".txt",code);bar.append(z,t);
+  }
+  wrap.append(bar,pre);box.append(wrap);
+ });
+}
+const RULES="You are the engine of a coding and robotics app. You only write programs, explain hardware connections, convert code between programming languages, and answer robotics or electronics questions. Politely decline anything else in one sentence. Put all code in fenced blocks tagged with the language name in lowercase. No markdown tables or headings. Be concise.\n\n";
+function prompt(src){
+ const to=$("to").value.trim()||"Python";
+ if(mode==="gen")return RULES+"Write a complete, runnable program in "+to+". Then list how to run it in a few lines.\nTask: "+src;
+ if(mode==="wire")return RULES+"Board: "+$("board").value+". Parts: "+src+"\nList every connection, one per line, as 'Part pin -> Board pin'. Include power, ground, and any resistor, level shifter, driver or external supply needed for safety. Then give test code in "+to+" for this board (if that language cannot run on it, use one that can and say so).";
+ if(mode==="conv")return RULES+"Convert this code from "+($("from").value.trim()||"its detected language")+" to "+to+". Keep behaviour the same, give the full converted program, then briefly note anything that could not be converted exactly.\n\n"+src;
+ while(history.length>12)history.splice(0,2);
+ return [{role:"user",content:RULES+"Answer the robotics questions that follow."},...history,{role:"user",content:src}];
+}
+const WHY={rate_limited:"Usage limit reached. Try again later.",not_granted:"AI access was not allowed. Reload the page to try again.",refused:"The AI declined that request.",session_expired:"Please sign in again.",prompt_too_large:"That's too long. Send a smaller piece."};
+$("f").onsubmit=async e=>{
+ e.preventDefault();
+ const src=$("src").value.trim(),m=mode;
+ if(busy)return;
+ if(!src){$("status").textContent="Type something in the box first.";return}
+ if(!sample){$("status").textContent="AI isn't available in this view. Open the page in Claude while signed in.";return}
+ const input=prompt(src),box=el("div","msg","Thinking...");
+ if(m==="ask"){saved[m].out.push(el("div","msg you txt",src),box);$("src").value=""}else saved[m].out=[box];
+ $("out").replaceChildren(...saved[m].out);
+ busy=true;ctl=new AbortController();$("go").disabled=true;$("stop").hidden=false;$("status").textContent="";
+ try{
+  const r=await sample(input,{cache:false,signal:ctl.signal,onText:({text})=>{box.className="msg txt";box.textContent=text}});
+  box.className="msg";render(box,r.text);
+  if(m==="ask")history.push({role:"user",content:src},{role:"assistant",content:r.text});
+  if(r.truncated)$("status").textContent="The answer was cut short. Ask for a smaller part.";
+ }catch(err){
+  const why=err.code==="cancelled"?"Stopped.":WHY[err.code]||"Something went wrong. Try again.";
+  box.className="msg";if(err.text)render(box,err.text);else box.textContent=why;
+  $("status").textContent=why;
+ }
+ busy=false;$("go").disabled=false;$("stop").hidden=true;
+};
+$("stop").onclick=()=>ctl&&ctl.abort();
+$("clear").onclick=()=>{if(busy)return;$("src").value="";saved[mode]={src:"",out:[]};if(mode==="ask")history.length=0;$("out").replaceChildren();$("status").textContent=""};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+setMode("gen");
+(async()=>{if(!window.claude)return;[sample,downloads]=await Promise.all([claude.use("sample"),claude.use("downloads")])})();
+</script>
+
+</body></html>
